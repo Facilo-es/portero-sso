@@ -1,5 +1,7 @@
 # Portero SSO
 
+**More info:** https://facilo.es/proyectos/portero-sso/
+
 Work logins for Craft CMS. Portero SSO lets staff sign in to the Craft control panel, and to members' areas on your site, with their work account through SAML 2.0 or OpenID Connect.
 
 ## What it does
