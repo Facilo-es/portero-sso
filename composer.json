@@ -4,6 +4,7 @@
   "type": "craft-plugin",
   "version": "1.0.2",
   "license": "proprietary",
+  "homepage": "https://facilo.es/proyectos/portero-sso/",
   "support": {
     "email": "support@facilo.es",
     "issues": "https://github.com/Facilo-es/portero-sso/issues",
