@@ -16,7 +16,7 @@ use Firebase\JWT\JWT;
 use PHPUnit\Framework\TestCase;
 use RobRichards\XMLSecLibs\XMLSecurityKey;
 
-/** T61 to T74, added after Alfa's competitor review: logout started by the provider, and group options. */
+/** T61 to T74, added after a competitor review: logout started by the provider, and group options. */
 final class ProviderLogoutTest extends TestCase
 {
     private const ISSUER = 'https://idp.test/realm';
