@@ -11,9 +11,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with: { php-version: '8.5' }
-      # Craft 6.0.0-beta.4 pins yiisoft/yii2 2.0.55 and webonyx/graphql-php 15.33.1, so Composer blocks them for these advisories (yii2 2.0.56 and graphql-php 15.54 fix them).
-      # Only these IDs are allowed, so any new advisory still fails here. Remove this step once Craft 6 allows the patched versions.
-      - run: composer config policy.advisories.ignore-id --json '["PKSA-sfx9-ky39-8gjr","PKSA-n7hy-2ywx-y251","PKSA-vy1g-tpv6-ft23","PKSA-p5f1-51ff-2hvs","PKSA-g7qk-4w65-9474","PKSA-16w7-jpkv-htfp","PKSA-w57v-ncth-bz6f","PKSA-nx9m-wsbm-75kp","PKSA-5snn-ghzn-54j9","PKSA-44bw-kvrr-8shx","PKSA-zq94-3rtk-fp4j","PKSA-y19g-qzpp-y38g","PKSA-bscj-7gr1-6y9j","PKSA-jvc3-fczg-nkp1","PKSA-z5nx-dgqc-gmgs","PKSA-7j7w-bf72-pkq7","PKSA-4r6p-21h6-d49y","PKSA-4dy1-5hx1-xvrw","PKSA-z9fv-6zwk-yqnt","PKSA-ynsg-rb8d-7jb5","PKSA-4kgz-j1b9-ghf8","PKSA-hnps-zj41-dx2c","PKSA-xf9h-85bm-f5k3","PKSA-hrzh-wpkq-q111","PKSA-2q4c-9zvx-5j83","PKSA-c7n7-yf71-ccz8","PKSA-gnzr-v4vv-v569","PKSA-6wtv-jfvh-h8vh"]'
       - run: composer install --no-interaction --prefer-dist
       - run: vendor/bin/phpunit
   core-is-shared:
