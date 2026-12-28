@@ -8,7 +8,7 @@ use facilo\portero\Core\Refused;
 use facilo\portero\Core\SamlBroker;
 use facilo\portero\Core\SignIn;
 use facilo\portero\Core\Urls;
-use OneLogin\Saml2\Constants;
+use facilo\portero\Core\Saml2\Constants;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RobRichards\XMLSecLibs\XMLSecurityDSig;

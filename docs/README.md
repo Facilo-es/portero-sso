@@ -19,7 +19,7 @@ Portero SSO lets your team sign in to the Craft control panel, and to members' a
 ## Requirements
 
 - Craft CMS 5.6 or later, Team edition or higher. Craft Solo holds one user, so Portero can't add accounts there.
-- PHP 8.2 or later.
+- PHP 8.3 or later on Craft 5, and PHP 8.5 or later on Craft 6. If your Craft 5 site already has Portero and still runs PHP 8.2, see [Updating on PHP 8.2](https://github.com/Facilo-es/portero-sso/blob/1.x/README.md#updating-on-php-82).
 - Group rules need Craft Pro, because Team allows only one user group.
 - A provider that supports SAML 2.0 or OpenID Connect.
 

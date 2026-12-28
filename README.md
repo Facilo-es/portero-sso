@@ -19,7 +19,7 @@ Work logins for Craft CMS. Portero SSO lets staff sign in to the Craft control p
 ## Requirements
 
 - Craft CMS 5.6 or later, Team edition or higher
-- PHP 8.2 or later
+- PHP 8.3 or later
 - Group rules need Craft Pro
 
 ## Install
@@ -30,6 +30,16 @@ php craft plugin/install portero-sso
 ```
 
 Then open **Portero SSO** in the control panel menu.
+
+## Updating on PHP 8.2
+
+New installs need PHP 8.3, because the XML signature library's security fix (GHSA-c6f7-963g-57x7) does too. A site that already has Portero and still runs PHP 8.2 can update with:
+
+```
+composer require facilo/portero-sso:^1.0.3
+```
+
+The control panel's update button won't work there, because it tries to update that library as well. Portero's own size limits protect your site from this problem on PHP 8.2 too, but `composer audit` keeps listing it until you move to PHP 8.3.
 
 ## Documentation
 

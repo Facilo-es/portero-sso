@@ -1,5 +1,21 @@
 # Release Notes for Portero SSO
 
+## 1.0.3 - 2026-12-28
+
+This is a security release. Please update.
+
+### Security
+- Portero now limits the size of a SAML message and of every key and certificate in it, before the SAML library reads it. Without this, a stranger could send a sign-in or logout message with a huge key to keep the server busy (GHSA-c6f7-963g-57x7, high, in the library xmlseclibs). It didn't let anyone sign in.
+- On PHP 8.3 or later, Portero uses xmlseclibs 5.0.3, which fixes the problem in the library itself.
+- On servers where PHP's `register_argc_argv` setting is on, a failed sign-in could leave the reply's address, with its one-time code, in Craft's own logs. Portero now keeps it out.
+
+### Fixed
+- New installs work again. Composer was refusing them because of that advisory.
+
+### Changed
+- New installs need PHP 8.3 or later, because the fixed library does. A site that already has Portero on PHP 8.2 can update with `composer require facilo/portero-sso:^1.0.3`. The control panel's update button won't work there.
+- The php-saml library is now a copy inside Portero, because no php-saml release accepts the fixed xmlseclibs yet. It will be a normal dependency again when one does.
+
 ## 1.0.2 - 2026-11-06
 
 ### Fixed
