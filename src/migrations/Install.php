@@ -2,90 +2,85 @@
 
 namespace facilo\portero\migrations;
 
-use craft\db\Migration;
-use craft\db\Table;
+use CraftCms\Cms\Database\Migration;
+use CraftCms\Cms\Database\Table;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class Install extends Migration
 {
-    public function safeUp(): bool
+    public function up(): void
     {
-        $this->createTable('{{%portero_identities}}', [
-            'id' => $this->primaryKey(),
-            'connectionUid' => $this->char(36)->notNull(),
-            'subject' => $this->string(512)->notNull(),
-            'subjectHash' => $this->char(64)->notNull(),
-            'userId' => $this->integer()->notNull(),
-            'dateCreated' => $this->dateTime()->notNull(),
-            'lastSignIn' => $this->dateTime(),
-        ]);
-        $this->createIndex(null, '{{%portero_identities}}', ['connectionUid', 'subjectHash'], true);
-        $this->addForeignKey(null, '{{%portero_identities}}', 'userId', Table::USERS, 'id', 'CASCADE');
+        Schema::create('portero_identities', function (Blueprint $table) {
+            $table->integer('id', true);
+            $table->char('connectionUid', 36);
+            $table->string('subject', 512);
+            $table->char('subjectHash', 64);
+            $table->integer('userId');
+            $table->dateTime('dateCreated');
+            $table->dateTime('lastSignIn')->nullable();
+            $table->unique(['connectionUid', 'subjectHash']);
+            $table->foreign('userId')->references('id')->on(Table::USERS)->cascadeOnDelete();
+        });
 
-        $this->createTable('{{%portero_attempts}}', [
-            'id' => $this->primaryKey(),
-            'connectionUid' => $this->char(36)->notNull(),
-            'protocol' => $this->string(8)->notNull(),
-            'stage' => $this->string(16)->notNull(),
-            'outcome' => $this->string(16)->notNull(),
-            'reasonCode' => $this->string(32),
-            'maskedEmail' => $this->string(255),
-            'userId' => $this->integer(),
-            'dateCreated' => $this->dateTime()->notNull(),
-        ]);
-        $this->createIndex(null, '{{%portero_attempts}}', ['dateCreated']);
+        Schema::create('portero_attempts', function (Blueprint $table) {
+            $table->integer('id', true);
+            $table->char('connectionUid', 36);
+            $table->string('protocol', 8);
+            $table->string('stage', 16);
+            $table->string('outcome', 16);
+            $table->string('reasonCode', 32)->nullable();
+            $table->string('maskedEmail', 255)->nullable();
+            $table->integer('userId')->nullable();
+            $table->dateTime('dateCreated')->index();
+        });
 
-        $this->createTable('{{%portero_flows}}', [
-            'id' => $this->primaryKey(),
-            'connectionUid' => $this->char(36)->notNull(),
-            'kind' => $this->string(8)->notNull(),
-            'returnPath' => $this->string(1024),
-            'requestId' => $this->string(64)->notNull(),
-            'nonce' => $this->string(64),
-            'codeVerifier' => $this->string(96),
-            'bindingHash' => $this->char(64)->notNull(),
-            'expiresAt' => $this->integer()->notNull(),
-            'usedAt' => $this->integer(),
-        ]);
-        $this->createIndex(null, '{{%portero_flows}}', ['requestId'], true);
+        Schema::create('portero_flows', function (Blueprint $table) {
+            $table->integer('id', true);
+            $table->char('connectionUid', 36);
+            $table->string('kind', 8);
+            $table->string('returnPath', 1024)->nullable();
+            $table->string('requestId', 64)->unique();
+            $table->string('nonce', 64)->nullable();
+            $table->string('codeVerifier', 96)->nullable();
+            $table->char('bindingHash', 64);
+            $table->integer('expiresAt');
+            $table->integer('usedAt')->nullable();
+        });
 
-        $this->createTable('{{%portero_replay}}', [
-            'id' => $this->primaryKey(),
-            'assertionHash' => $this->char(64)->notNull(),
-            'expiresAt' => $this->integer()->notNull(),
-        ]);
-        $this->createIndex(null, '{{%portero_replay}}', ['assertionHash'], true);
+        Schema::create('portero_replay', function (Blueprint $table) {
+            $table->integer('id', true);
+            $table->char('assertionHash', 64)->unique();
+            $table->integer('expiresAt');
+        });
 
-        $this->createTable('{{%portero_sessions}}', [
-            'id' => $this->primaryKey(),
-            'connectionUid' => $this->char(36)->notNull(),
-            'nameHash' => $this->char(64)->notNull(),
-            'refHash' => $this->char(64),
-            'craftToken' => $this->string(100)->notNull(),
-            'userId' => $this->integer()->notNull(),
-            'dateCreated' => $this->dateTime()->notNull(),
-            'dateEnded' => $this->dateTime(),
-        ]);
-        $this->createIndex(null, '{{%portero_sessions}}', ['connectionUid', 'nameHash']);
-        $this->createIndex(null, '{{%portero_sessions}}', ['craftToken']);
-        $this->addForeignKey(null, '{{%portero_sessions}}', 'userId', Table::USERS, 'id', 'CASCADE');
+        Schema::create('portero_sessions', function (Blueprint $table) {
+            $table->integer('id', true);
+            $table->char('connectionUid', 36);
+            $table->char('nameHash', 64);
+            $table->char('refHash', 64)->nullable();
+            $table->string('craftToken', 100)->index();
+            $table->integer('userId');
+            $table->dateTime('dateCreated');
+            $table->dateTime('dateEnded')->nullable();
+            $table->index(['connectionUid', 'nameHash']);
+            $table->foreign('userId')->references('id')->on(Table::USERS)->cascadeOnDelete();
+        });
 
-        $this->createTable('{{%portero_state}}', [
-            'connectionUid' => $this->char(36)->notNull(),
-            'lastTestPassed' => $this->integer(),
-            'metadata' => $this->text(),
-            'metadataFetched' => $this->integer(),
-            'metadataFailed' => $this->integer(),
-            'certificatesChanged' => $this->integer(),
-            'PRIMARY KEY([[connectionUid]])',
-        ]);
-        return true;
+        Schema::create('portero_state', function (Blueprint $table) {
+            $table->char('connectionUid', 36)->primary();
+            $table->integer('lastTestPassed')->nullable();
+            $table->text('metadata')->nullable();
+            $table->integer('metadataFetched')->nullable();
+            $table->integer('metadataFailed')->nullable();
+            $table->integer('certificatesChanged')->nullable();
+        });
     }
 
-    public function safeDown(): bool
+    public function down(): void
     {
         foreach (['state', 'sessions', 'replay', 'flows', 'attempts', 'identities'] as $table) {
-            $this->dropTableIfExists("{{%portero_$table}}");
+            Schema::dropIfExists("portero_$table");
         }
-        return true;
     }
 }

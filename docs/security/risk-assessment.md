@@ -21,7 +21,7 @@ Portero SSO is a Craft CMS 5 plugin. It lets people sign in to the Craft control
 
 | # | Threat | Mitigation | Residual risk |
 |---|---|---|---|
-| 1 | Forged or altered SAML response | Signed assertion required always; the OneLogin php-saml library in strict mode does the XML signature check. Plugin code writes no signature logic. SHA-1 refused | A flaw in a third-party library or in XML handling could still exist |
+| 1 | Forged or altered SAML response | Signed assertion required always; the php-saml library (a copy of 4.6.0 inside the plugin, see `src/Core/Saml2/README.md`) in strict mode does the XML signature check. Plugin code writes no signature logic. SHA-1 refused | A flaw in a third-party library or in XML handling could still exist |
 | 2 | XML signature wrapping, comments in NameID, XXE | Tests for the standard wrapping variants, a NameID with an XML comment, and external entities | New attack variants may be found later |
 | 3 | Forged OpenID Connect token | Only RS256 or ES256; `alg: none` and HMAC refused; `iss`, `aud`, `azp`, `exp`, `iat`, `nonce`, `state` checked; keys cached for an hour with a limited refetch | A compromised provider signing key |
 | 4 | Replay of a captured response or code | Single-use flows (10 minutes), stored assertion IDs, PKCE, `state` and `nonce` | Short window if the database is unavailable to record use |
@@ -37,10 +37,11 @@ Portero SSO is a Craft CMS 5 plugin. It lets people sign in to the Craft control
 | 14 | Departed staff keep access | Longest session setting; account closure at the provider stops new sign-ins; optional logout started by the provider | Most providers send no signal when an account closes, so an open session lasts until the limit or logout. SCIM is out of scope |
 | 15 | Weak second step | Optional trust of the provider's two-step sign-in, off by default | The site owner must know that the provider really asks |
 | 16 | Expired certificate causes an outage | Daily refresh, alerts at 30 and 7 days, `portero/doctor` | Needs a running queue and someone who reads alerts |
-| 17 | Vulnerable dependencies | Few dependencies, all stable and mainstream; an SBOM with each release | Delay between a library fix and our release |
+| 17 | Vulnerable dependencies | Few dependencies, all stable and mainstream; an SBOM with each release; a weekly check for new advisories, including for the php-saml copy, which your own `composer audit` can't see | Delay between a library fix and our release |
 | 18 | Unsupported version | Stated support period in `SECURITY.md`; perpetual licences keep working | Users who stop renewing get no updates, including security fixes |
 | 19 | Provider sends a temporary ID | Refused unless a stable attribute is set | Misconfigured stable attribute |
 | 20 | Admin changes by someone with control panel access | Settings screens need admin; read-only where `allowAdminChanges` is off | A compromised admin account can change settings |
+| 21 | A message built to keep the server busy, such as one with a huge key | Size limits on the message and on every key and certificate in it, checked before the SAML library reads it and again after decryption | Many ordinary requests at once still need rate limiting on the server |
 
 ## Out of scope
 

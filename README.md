@@ -20,7 +20,7 @@ Work logins for Craft CMS. Portero SSO lets staff sign in to the Craft control p
 - PHP 8.5 or later
 - Group rules need Craft Pro
 
-Portero 2.x is a beta while Craft 6 is in alpha. It was tested on Craft 6.0.0-alpha.20 with PHP 8.5, MySQL 8.4 and real SAML and OpenID Connect sign-ins through Keycloak. The same licence covers 1.x and 2.x.
+Portero 2.x is a beta while Craft 6 is in beta. It needs Craft 6.0.0-beta.6 or later and was tested on that version with PHP 8.5, MySQL 8.4 and real SAML and OpenID Connect sign-ins through Keycloak. The same licence covers 1.x and 2.x.
 
 ## Install
 

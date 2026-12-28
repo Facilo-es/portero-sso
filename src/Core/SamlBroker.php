@@ -3,16 +3,16 @@
 namespace facilo\portero\Core;
 
 use facilo\portero\Core\Ports\Clock;
-use OneLogin\Saml2\Auth;
-use OneLogin\Saml2\Constants;
-use OneLogin\Saml2\IdPMetadataParser;
-use OneLogin\Saml2\LogoutRequest;
-use OneLogin\Saml2\Response;
-use OneLogin\Saml2\Settings;
-use OneLogin\Saml2\Utils;
-use OneLogin\Saml2\ValidationError;
+use facilo\portero\Core\Saml2\Auth;
+use facilo\portero\Core\Saml2\Constants;
+use facilo\portero\Core\Saml2\IdPMetadataParser;
+use facilo\portero\Core\Saml2\LogoutRequest;
+use facilo\portero\Core\Saml2\Response;
+use facilo\portero\Core\Saml2\Settings;
+use facilo\portero\Core\Saml2\Utils;
+use facilo\portero\Core\Saml2\ValidationError;
 
-/** SAML 2.0 through php-saml. No XML signature code lives here: only settings and the mapping of its errors to reason codes. */
+/** SAML 2.0 through php-saml, copied into Saml2/. No XML signature code lives here: only settings and the mapping of its errors to reason codes. */
 final class SamlBroker
 {
     private const LOGOUT_SECONDS = 600;
@@ -41,6 +41,7 @@ final class SamlBroker
     /** The InResponseTo of a response, before anything is trusted. Used only to find the flow. */
     public function inResponseTo(string $samlResponse): ?string
     {
+        SamlGuard::size($samlResponse);
         $xml = base64_decode($samlResponse, true);
         if ($xml === false || $xml === '') {
             throw new Refused('bad_signature', 'not base64');
@@ -60,7 +61,7 @@ final class SamlBroker
     /** Who says they sent this response, before anything is trusted. Used only to pick the connection whose certificates then check it. */
     public function issuer(string $samlResponse): ?string
     {
-        $xml = base64_decode($samlResponse, true);
+        $xml = strlen($samlResponse) > SamlGuard::ENCODED_BYTES ? false : base64_decode($samlResponse, true);
         if ($xml === false || $xml === '') {
             return null;
         }
@@ -85,6 +86,7 @@ final class SamlBroker
      */
     public function consume(Connection $connection, Urls $urls, string $samlResponse, ?string $requestId, array $spKeys = [], ?int $freshSince = null): array
     {
+        SamlGuard::response($samlResponse, $spKeys['key'] ?? null);
         $this->pointUtilsAt($urls->acs());
         try {
             $settings = new Settings($this->settings($connection, $urls, $spKeys), true);
@@ -95,6 +97,8 @@ final class SamlBroker
 
         $document = $response->getXMLDocument();
         if ($document instanceof \DOMDocument) {
+            // Again, now that an encrypted name inside the assertion has been opened too.
+            SamlGuard::document($document);
             $this->refuseWeakAlgorithms($document);
         }
 
@@ -175,6 +179,7 @@ final class SamlBroker
         if (preg_match('/sha-?1$/i', (string) ($_GET['SigAlg'] ?? ''))) {
             throw new Refused('weak_algorithm');
         }
+        SamlGuard::logoutRequest((string) ($_GET['SAMLRequest'] ?? ''));
         $this->pointUtilsAt($urls->slo());
         // The signature covers the query as the provider wrote it, and some providers encode it differently from PHP.
         $_SERVER['QUERY_STRING'] = $query;
@@ -295,7 +300,7 @@ final class SamlBroker
         unset($_SERVER['PATH_INFO']);
     }
 
-    /** php-saml 4.3 has no rejectDeprecatedAlgorithm option, so SHA-1 is refused here, before anything else is looked at. */
+    /** php-saml has no rejectDeprecatedAlgorithm option, so SHA-1 is refused here, before anything else is looked at. */
     private function refuseWeakAlgorithms(\DOMDocument $document): void
     {
         $xpath = new \DOMXPath($document);

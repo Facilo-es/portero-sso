@@ -30,6 +30,20 @@ final class SamlFixture
         return trim(preg_replace('/-----[A-Z ]+-----|\s+/', '', $this->cert));
     }
 
+    /** A certificate that opens fine but holds an RSA modulus of this many bytes. */
+    public function certWithModulus(int $bytes): string
+    {
+        $tlv = static fn(string $tag, string $body) => $tag . (strlen($body) < 128 ? chr(strlen($body)) : chr(0x80 | strlen(ltrim(pack('N', strlen($body)), "\0"))) . ltrim(pack('N', strlen($body)), "\0")) . $body;
+        $modulus = $tlv("\x02", "\x7f" . random_bytes($bytes - 2) . "\x01");
+        $rsa = $tlv("\x30", "\x06\x09\x2a\x86\x48\x86\xf7\x0d\x01\x01\x01\x05\x00");
+        $algorithm = $tlv("\x30", "\x06\x09\x2a\x86\x48\x86\xf7\x0d\x01\x01\x0b\x05\x00");
+        $name = $tlv("\x30", $tlv("\x31", $tlv("\x30", "\x06\x03\x55\x04\x03" . $tlv("\x0c", 'idp.test'))));
+        $dates = $tlv("\x30", $tlv("\x17", '260101000000Z') . $tlv("\x17", '360101000000Z'));
+        $public = $tlv("\x30", $rsa . $tlv("\x03", "\0" . $tlv("\x30", $modulus . "\x02\x03\x01\x00\x01")));
+        $body = $tlv("\x30", "\xa0\x03\x02\x01\x02\x02\x01\x01" . $algorithm . $name . $dates . $name . $public);
+        return base64_encode($tlv("\x30", $body . $algorithm . $tlv("\x03", "\0" . random_bytes(256))));
+    }
+
     public function saml(array $over = []): array
     {
         return $over + ['spEntityId' => self::SP, 'idpEntityId' => self::IDP, 'ssoUrl' => 'https://idp.test/sso', 'certs' => [$this->certBody()]];
@@ -112,10 +126,10 @@ final class SamlFixture
     /** A provider's LogoutRequest on the HTTP-Redirect binding, placed in the request as PHP would see it. */
     public function logoutRequest(int $now, array $o = []): void
     {
-        $o += ['destination' => self::SLO, 'issuer' => self::IDP, 'nameId' => 'n1', 'index' => '_s1', 'key' => $this->key, 'alg' => XMLSecurityKey::RSA_SHA256, 'sign' => true, 'id' => '_lr' . bin2hex(random_bytes(8))];
+        $o += ['destination' => self::SLO, 'issuer' => self::IDP, 'nameId' => 'n1', 'index' => '_s1', 'key' => $this->key, 'alg' => XMLSecurityKey::RSA_SHA256, 'sign' => true, 'inside' => '', 'id' => '_lr' . bin2hex(random_bytes(8))];
         $index = $o['index'] === null ? '' : "<samlp:SessionIndex>{$o['index']}</samlp:SessionIndex>";
         $xml = '<samlp:LogoutRequest xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion" ID="' . $o['id'] . '" Version="2.0" IssueInstant="' . self::time($now) . "\" Destination=\"{$o['destination']}\">"
-            . "<saml:Issuer>{$o['issuer']}</saml:Issuer><saml:NameID>{$o['nameId']}</saml:NameID>$index</samlp:LogoutRequest>";
+            . "<saml:Issuer>{$o['issuer']}</saml:Issuer>{$o['inside']}<saml:NameID>{$o['nameId']}</saml:NameID>$index</samlp:LogoutRequest>";
         $encoded = base64_encode(gzdeflate($xml));
         $signed = 'SAMLRequest=' . rawurlencode($encoded) . '&SigAlg=' . rawurlencode($o['alg']);
         $_GET = ['SAMLRequest' => $encoded, 'SigAlg' => $o['alg']];

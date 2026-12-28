@@ -2,8 +2,9 @@
   "name": "facilo/portero-sso",
   "description": "Work logins for Craft, through any SAML or OpenID Connect provider.",
   "type": "craft-plugin",
-  "version": "2.0.0-beta.2",
+  "version": "2.0.0-beta.3",
   "license": "proprietary",
+  "homepage": "https://facilo.es/proyectos/portero-sso/",
   "support": {
     "email": "support@facilo.es",
     "issues": "https://github.com/Facilo-es/portero-sso/issues",
@@ -12,10 +13,13 @@
   },
   "require": {
     "php": "^8.5",
-    "craftcms/cms": "^6.0.0",
-    "onelogin/php-saml": "^4.4.1",
+    "craftcms/cms": "^6.0.0-beta.6",
+    "ext-dom": "*",
+    "ext-openssl": "*",
+    "ext-zlib": "*",
     "firebase/php-jwt": "^7.0",
-    "craftcms/yii2-adapter": "^6.0.0"
+    "craftcms/yii2-adapter": "^6.0.0-beta.6",
+    "robrichards/xmlseclibs": "^5.0.3"
   },
   "require-dev": {
     "phpunit/phpunit": "^11.0"

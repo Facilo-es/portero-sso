@@ -13,6 +13,7 @@ jobs:
         with: { php-version: '8.5' }
       - run: composer install --no-interaction --prefer-dist
       - run: vendor/bin/phpunit
+      - run: composer audit --no-dev
   core-is-shared:
     # src/Core must stay identical on 1.x and 2.x, and free of Craft and Yii.
     runs-on: ubuntu-latest
@@ -23,6 +24,14 @@ jobs:
       - run: |
           other=$([ "$GITHUB_REF_NAME" = "2.x" ] && echo 1.x || echo 2.x)
           if git rev-parse --verify "origin/$other" >/dev/null 2>&1; then git diff --exit-code "origin/$other" -- src/Core; fi
+  saml-copy-advisories:
+    # src/Core/Saml2 is a copy of php-saml, so Composer can't warn about it. This fails when php-saml gets an advisory that covers the copied version.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.5' }
+      - run: php tests/saml-copy-advisories.php
   latest-craft:
     # T40 on Craft 6: the login buttons hang on Craft's OAuth button list and the template hook, so a new Craft 6 release that drops either must fail here.
     runs-on: ubuntu-latest

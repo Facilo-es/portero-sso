@@ -243,6 +243,7 @@ class Plugin extends BasePlugin
                 '!_SERVER.HTTP_COOKIE',
                 '!_SERVER.QUERY_STRING',
                 '!_SERVER.REQUEST_URI',
+                '!_SERVER.argv',
             );
         }
     }
